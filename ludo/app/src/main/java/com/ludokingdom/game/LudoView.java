@@ -95,9 +95,9 @@ public class LudoView extends View {
         round(c,boardX,boardY,boardX+boardSize,boardY+boardSize,10,Color.WHITE);
         // Four colored home quarters
         int[][] origin={{0,0},{0,9},{9,9},{9,0}};
-        int[] playerFor={{0},{1},{2},{3}};
+        int[] playerFor={0,1,2,3};
         for(int q=0;q<4;q++) {
-            int pl=playerFor[q][0], x=origin[q][0], y=origin[q][1];
+            int pl=playerFor[q], x=origin[q][0], y=origin[q][1];
             round(c,boardX+x*cell+2,boardY+y*cell+2,boardX+(x+6)*cell-2,boardY+(y+6)*cell-2,9,colors[pl]);
             round(c,boardX+(x+1)*cell,boardY+(y+1)*cell,boardX+(x+5)*cell,boardY+(y+5)*cell,7,Color.WHITE);
             for(int k=0;k<4;k++) {
