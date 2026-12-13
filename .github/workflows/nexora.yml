@@ -5,21 +5,32 @@ on:
     paths:
       - 'nexora/**'
       - '.github/workflows/nexora.yml'
+permissions:
+  contents: read
 jobs:
   build:
+    name: Build NEXORA DRIVE installer
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Get NEXORA DRIVE source
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Build NEXORA DRIVE APK
-        run: cd nexora && gradle assembleDebug
-      - uses: actions/upload-artifact@v4
+      - name: Build debug APK
+        run: cd nexora && gradle --no-daemon clean assembleDebug
+      - name: Give APK a clear filename
+        run: cp nexora/app/build/outputs/apk/debug/app-debug.apk NEXORA-DRIVE.apk
+      - name: Upload NEXORA DRIVE APK
+        uses: actions/upload-artifact@v4
         with:
-          name: NEXORA-DRIVE-debug-APK
-          path: nexora/app/build/outputs/apk/debug/app-debug.apk
+          name: NEXORA-DRIVE-INSTALLER
+          path: NEXORA-DRIVE.apk
+          if-no-files-found: error
+          retention-days: 14
