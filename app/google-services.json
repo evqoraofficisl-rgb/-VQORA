@@ -1,0 +1,28 @@
+{
+  "project_info": {
+    "project_number": "818203225750",
+    "project_id": "evqora",
+    "storage_bucket": "evqora.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:818203225750:android:a32a07112bc5b45f6cdcb7",
+        "android_client_info": {
+          "package_name": "com.evqora.app"
+        }
+      },
+      "api_key": [
+        {
+          "current_key": "AIzaSyCRI13X2h5cZpdR_awqPPNIAaI_o9giG1k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
