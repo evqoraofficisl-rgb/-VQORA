@@ -18,6 +18,7 @@ public class MainActivity extends Activity {
  public class AppBridge {
   @JavascriptInterface public void openInstagram(){runOnUiThread(()->launchApp("com.instagram.android",Uri.parse("instagram://user?username=evqora.fashion"),"Instagram"));}
   @JavascriptInterface public void openWhatsApp(){runOnUiThread(()->launchApp("com.whatsapp",Uri.parse("whatsapp://send?phone=919117860170"),"WhatsApp"));}
+  @JavascriptInterface public void openWhatsAppWithMessage(String message){String safe=message==null?"":message;runOnUiThread(()->launchApp("com.whatsapp",Uri.parse("whatsapp://send?phone=919117860170&text="+Uri.encode(safe)),"WhatsApp"));}
  }
  private void launchApp(String packageName,Uri uri,String appName){
   try{Intent intent=new Intent(Intent.ACTION_VIEW,uri);intent.setPackage(packageName);intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);startActivity(intent);}
