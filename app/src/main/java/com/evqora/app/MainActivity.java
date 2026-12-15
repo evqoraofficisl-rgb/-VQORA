@@ -32,8 +32,17 @@ public class MainActivity extends Activity {
   @JavascriptInterface public void verifyOtp(String code){runOnUiThread(()->finishPhoneVerification(code));}
  }
  private void launchApp(String packageName,Uri uri,String appName){
-  try{Intent intent=new Intent(Intent.ACTION_VIEW,uri);intent.setPackage(packageName);intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);startActivity(intent);}
-  catch(Exception e){Toast.makeText(this,appName+" app installed nahi hai. Pehle app install karein.",Toast.LENGTH_LONG).show();}
+  try{
+   Intent intent=new Intent(Intent.ACTION_VIEW,uri);
+   intent.setPackage(packageName);
+   startActivity(intent);
+  }catch(Exception e){
+   Uri webUri;
+   if("Instagram".equals(appName)) webUri=Uri.parse("https://www.instagram.com/evqora.fashion/");
+   else webUri=Uri.parse("https://wa.me/919117860170");
+   try{startActivity(new Intent(Intent.ACTION_VIEW,webUri));}
+   catch(Exception ignored){Toast.makeText(this,appName+" link could not be opened. Please check your internet connection.",Toast.LENGTH_LONG).show();}
+  }
  }
  private void js(String function,String value){
   if(web==null)return;
@@ -79,7 +88,19 @@ public class MainActivity extends Activity {
   web.setWebViewClient(new WebViewClient(){
    @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){return handleWebUrl(request.getUrl());}
    @Override public boolean shouldOverrideUrlLoading(WebView view,String url){return handleWebUrl(Uri.parse(url));}
-   private boolean handleWebUrl(Uri uri){String scheme=uri.getScheme()==null?"":uri.getScheme();return !scheme.equals("http")&&!scheme.equals("https");}
+   private boolean handleWebUrl(Uri uri){
+    String scheme=uri.getScheme()==null?"":uri.getScheme().toLowerCase();
+    if(scheme.equals("file")||scheme.equals("about")||scheme.equals("javascript")||scheme.equals("data"))return false;
+    try{
+     if(scheme.equals("http")||scheme.equals("https")){
+      String host=uri.getHost()==null?"":uri.getHost().toLowerCase();
+      if(host.equals("evqoraofficisl-rgb.github.io"))return false;
+     }
+     Intent intent=new Intent(Intent.ACTION_VIEW,uri);
+     startActivity(intent);
+    }catch(Exception e){Toast.makeText(MainActivity.this,"Link could not be opened.",Toast.LENGTH_SHORT).show();}
+    return true;
+   }
   });
   web.setWebChromeClient(new WebChromeClient());web.loadUrl("file:///android_asset/index.html");
  }
