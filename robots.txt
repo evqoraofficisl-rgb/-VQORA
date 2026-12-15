@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://evqoraofficisl-rgb.github.io/-VQORA/sitemap.xml
