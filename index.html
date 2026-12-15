@@ -22,8 +22,8 @@
 .social-dock{display:none}
 @media(max-width:600px){
  body{padding-bottom:148px}
- .appnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:25;bottom:0;left:0;right:0;height:68px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.98);border-top:1px solid var(--line);box-shadow:0 -5px 22px #00000012;backdrop-filter:blur(12px)}
- .appnav button{border:0;background:transparent;color:#555;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9px;letter-spacing:.2px}
+ .appnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:25;bottom:0;left:0;right:0;height:68px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#fffdf8 0%,#f3eee3 100%);border-top:1px solid #d8c69e;box-shadow:0 -7px 26px #8c75401f;backdrop-filter:blur(12px)}
+ .appnav button{border:0;background:transparent;color:#625741;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9px;letter-spacing:.35px;font-weight:600}.appnav button span{color:#b99a5b;text-shadow:0 1px 1px #ffffff}
  .appnav button span{font-size:20px;line-height:1}
  .social-dock{display:flex;position:fixed;z-index:26;left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom));gap:10px;padding:0}
  .social-dock button{flex:1;min-width:0;min-height:50px;border:0;border-radius:15px;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:10px;font-weight:700;letter-spacing:.45px;box-shadow:0 0 18px #0003;cursor:pointer}
