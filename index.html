@@ -24,6 +24,31 @@ body{padding-bottom:88px}
 <div id="cart"><b>Your Bag</b><button id="closeCart" style="float:right">Close</button><div id="cartItems"></div><p id="cartTotal">Total: ₹0</p><div id="checkout" class="hidden"><h3>Cash on Delivery</h3><div class="grid"><input id="shipName" placeholder="Full name"><input id="shipPhone" placeholder="Phone number"><input id="shipCity" placeholder="City"><input id="shipPin" placeholder="PIN code"><textarea id="shipAddress" class="wide" placeholder="Full delivery address"></textarea></div><p><button id="placeOrder">Place COD Order</button></p><p id="orderMessage"></p></div><button id="checkoutBtn">Continue to checkout</button></div>
 <footer><div><div class="logo">EVQORA</div><p>Premium Menswear.</p></div><div><b>Customer Support</b><p><a href="https://wa.me/919117860170">WhatsApp support</a></p><p><a href="https://instagram.com/evqora.fashion">Instagram</a></p></div></footer>
 <script>
+/* Keep storefront navigation responsive even if the optional Supabase CDN is unavailable. */
+(function(){
+ const $=id=>document.getElementById(id);
+ document.addEventListener('click',function(e){
+  if(window.__evqoraHandlersReady)return;
+  const b=e.target.closest('button,.tile');if(!b)return;
+  const id=b.id;
+  const hide=id=>{const n=$(id);if(n)n.classList.add('hidden')};
+  const show=id=>{const n=$(id);if(n)n.classList.remove('hidden')};
+  const active=id=>['navHome','navCategories','navSearch','navAccount','navCart'].forEach(x=>{const n=$(x);if(n)n.classList.toggle('active',x===id)});
+  if(id==='navHome'){hide('searchPanel');hide('accountPage');hide('ordersPage');window.scrollTo({top:0,behavior:'smooth'});active(id)}
+  else if(id==='navCategories'){hide('searchPanel');hide('accountPage');hide('ordersPage');$('collection')?.scrollIntoView({behavior:'smooth'});active(id)}
+  else if(id==='navSearch'){hide('accountPage');hide('ordersPage');show('searchPanel');active(id);$('search')?.focus()}
+  else if(id==='navAccount'){hide('searchPanel');hide('ordersPage');show('accountPage');active(id);$('accountPage')?.scrollIntoView({behavior:'smooth'})}
+  else if(id==='navCart'){hide('searchPanel');hide('accountPage');hide('ordersPage');if($('cart'))$('cart').style.display='block';active(id)}
+  else if(id==='closeSearch')hide('searchPanel');
+  else if(id==='accountLoginBtn'){hide('accountLoginPrompt');show('accountAuthView');$('accountAuthView')?.scrollIntoView({behavior:'smooth',block:'start'});const a=$('authStatus');if(a)a.textContent='Login service is loading. Please check your internet connection and refresh if needed.'}
+  else if(id==='accountAuthBack'){hide('accountAuthView');show('accountLoginPrompt')}
+  else if(id==='closeCart'){if($('cart'))$('cart').style.display='none'}
+  else if(id==='closeWishlist'){if($('wishlist'))$('wishlist').style.display='none'}
+  else if(b.classList.contains('tile')){$('collection')?.scrollIntoView({behavior:'smooth'});active('navCategories')}
+ },true);
+})();
+</script>
+<script>
 (async function(){
 if(!window.supabase){
  await new Promise((resolve,reject)=>{
@@ -110,6 +135,7 @@ el('orderSearch').addEventListener('input',renderOrdersPage);
 el('closeCart').onclick=()=>el('cart').style.display='none';el('checkoutBtn').onclick=()=>{if(!cart.length)return alert('Your bag is empty');if(!currentUser){el('cart').style.display='none';openAccountLogin();return alert('Please sign in before placing an order.')}const checkout=el('checkout');checkout.classList.remove('hidden');el('checkoutBtn').classList.add('hidden');checkout.scrollIntoView({behavior:'smooth',block:'start'});};
 el('placeOrder').onclick=async()=>{if(!currentUser){el('orderMessage').textContent='Please sign in before placing your order.';return}const btn=el('placeOrder'),msg=el('orderMessage');if(!cart.length){msg.textContent='Your bag is empty.';return}const items=cart.map(x=>({product_id:x.product_id,quantity:x.quantity,size:x.size||null,color:x.color||null}));const args={p_items:items,p_shipping_name:el('shipName').value.trim(),p_shipping_phone:el('shipPhone').value.trim(),p_shipping_address:el('shipAddress').value.trim(),p_shipping_city:el('shipCity').value.trim(),p_shipping_postal_code:el('shipPin').value.trim(),p_customer_note:null};btn.disabled=true;btn.textContent='Placing order…';msg.textContent='Please wait. Do not close this page.';try{const {data,error}=await db.rpc('place_cod_order',args);if(error){const m=String(error.message||'Order could not be placed.');msg.textContent=/insufficient stock/i.test(m)?'Stock is not available for one or more items. No order was placed. Please contact EVQORA support or try again later.':m;return}const o=data?.[0];if(!o?.order_number){msg.textContent='We could not confirm the order. Please check My Orders before trying again.';await loadOrders();return}msg.textContent='Order placed successfully! Order ID: '+o.order_number+' · Cash on Delivery';cart=[];drawCart();await loadOrders()}catch(e){msg.textContent='Connection error. Order status is unconfirmed. Please check My Orders before retrying.'}finally{btn.disabled=false;btn.textContent='Place COD Order'}};
 el('search').addEventListener('input',renderProducts);document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));b.classList.add('active');activeFilter=b.dataset.filter;renderProducts()});el('closeWishlist').onclick=()=>el('wishlist').style.display='none';drawWishlist();
+window.__evqoraHandlersReady=true;
 db.channel('evqora-store-live').on('postgres_changes',{event:'*',schema:'public',table:'products'},loadProducts).subscribe();
 db.channel('evqora-orders-live').on('postgres_changes',{event:'*',schema:'public',table:'orders'},()=>{if(currentUser)loadOrders()}).subscribe();
 loadProducts();refreshAuth();
