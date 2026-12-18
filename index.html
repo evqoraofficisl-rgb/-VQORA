@@ -49,6 +49,29 @@ body{padding-bottom:88px}
 })();
 </script>
 <script>
+/* Keep navigation usable when the optional Supabase library is unavailable. */
+(function(){
+ const $=id=>document.getElementById(id);
+ document.addEventListener('click',function(e){
+  if(window.__evqoraHandlersReady)return;
+  const b=e.target.closest('button,.tile');if(!b)return;
+  const id=b.id,hide=x=>$(x)?.classList.add('hidden'),show=x=>$(x)?.classList.remove('hidden');
+  const active=x=>['navHome','navCategories','navSearch','navAccount','navCart'].forEach(k=>$(k)?.classList.toggle('active',k===x));
+  if(id==='navHome'){hide('searchPanel');hide('accountPage');hide('ordersPage');window.scrollTo({top:0,behavior:'smooth'});active(id)}
+  else if(id==='navCategories'){hide('searchPanel');hide('accountPage');hide('ordersPage');$('collection')?.scrollIntoView({behavior:'smooth'});active(id)}
+  else if(id==='navSearch'){hide('accountPage');hide('ordersPage');show('searchPanel');active(id);$('search')?.focus()}
+  else if(id==='navAccount'){hide('searchPanel');hide('ordersPage');show('accountPage');active(id);$('accountPage')?.scrollIntoView({behavior:'smooth'})}
+  else if(id==='navCart'){hide('searchPanel');hide('accountPage');hide('ordersPage');if($('cart'))$('cart').style.display='block';active(id)}
+  else if(id==='closeSearch')hide('searchPanel');
+  else if(id==='accountLoginBtn'){hide('accountLoginPrompt');show('accountAuthView');$('accountAuthView')?.scrollIntoView({behavior:'smooth',block:'start'});const a=$('authStatus');if(a)a.textContent='Login service is unavailable. Check your internet connection and refresh.'}
+  else if(id==='accountAuthBack'){hide('accountAuthView');show('accountLoginPrompt')}
+  else if(id==='closeCart'){if($('cart'))$('cart').style.display='none'}
+  else if(id==='closeWishlist'){if($('wishlist'))$('wishlist').style.display='none'}
+  else if(b.classList.contains('tile')){$('collection')?.scrollIntoView({behavior:'smooth'});active('navCategories')}
+ },true);
+})();
+</script>
+<script>
 (async function(){
 if(!window.supabase){
  await new Promise((resolve,reject)=>{
