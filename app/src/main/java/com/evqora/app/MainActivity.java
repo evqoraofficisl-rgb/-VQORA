@@ -103,8 +103,7 @@ public class MainActivity extends Activity {
    }
   });
   web.setWebChromeClient(new WebChromeClient());
-  if(BuildConfig.FLAVOR.equals("admin"))web.loadUrl("https://evqoraofficisl-rgb.github.io/-VQORA/admin.html");
-  else web.loadUrl("file:///android_asset/index.html");
+  web.loadUrl(getString(R.string.app_start_url));
  }
  @Override protected void onDestroy(){if(web!=null){web.removeJavascriptInterface("AndroidApps");web.destroy();web=null;}super.onDestroy();}
  @Override public void onBackPressed(){if(web!=null&&web.canGoBack())web.goBack();else super.onBackPressed();}
